@@ -98,7 +98,7 @@
 <p>Long texts (scoreboard, briefing, key help, a map's description) are read line by line with the arrows, and are closed with <kbd>Enter</kbd> or <kbd>Escape</kbd>. When you type text, the game says each letter; <kbd>Backspace</kbd> deletes, <kbd>Enter</kbd> accepts and <kbd>Escape</kbd> cancels. All of this is detailed in <a href="teclas_en.html#menus">the list of keys</a>.</p>
 
 <h2 id="menu-principal">The main menu</h2>
-<p>The main menu has eight options; the first three open a group:</p>
+<p>The main menu has nine options; "Play", "Create" and "Learn and help" open a group:</p>
 <ul>
 <li><strong>Play</strong>:
 <ul>
@@ -109,6 +109,7 @@
 <li>Training and tutorials: guided step-by-step practice and free training with no enemies.</li>
 <li>Multiplayer: join a server or host a game on your network.</li>
 </ul></li>
+<li><strong>Load match</strong>: the ten saved match slots, to continue a battle where you left it (see <a href="#guardar-partida">Saving the match and continuing another day</a>).</li>
 <li><strong>Create</strong>:
 <ul>
 <li>Mission generator: creates new missions on any map from a template.</li>
@@ -234,6 +235,10 @@
 <li><strong>Training Ground</strong> (countryside): a small valley for learning, with a base with vehicles and planes, a village, three flags and targets.</li>
 </ul>
 <p>The maps have terrain relief, rivers and coasts, buildings of several floors with doors and stairs, different surfaces (grass, earth, sand, rock, track, cobbled street, water, wood, metal deck, concrete, snow, mud, rubble and volcanic sand) that sound different when you step on them, airstrips and zones with their own soundscape.</p>
+<h3 id="guardar-partida">Saving the match and continuing another day</h3>
+<p>Quick matches and historical battles can be saved at any time. Press <kbd>Escape</kbd> during the match and choose "Save match". The first time you choose one of the ten slots; if it is taken, the game asks before replacing what is there. From then on, "Save match" saves in that same slot without asking. Saving does not close the match: you can keep playing.</p>
+<p>To return to it, choose "Load match" in the main menu. Each slot says whether it is empty or what it holds, for example "Slot 1, quick match, Wheat Valley, last saved on December 22, 2026 at 20:15". <kbd>F1</kbd> also says the mode, the minutes of battle and the tickets of each side. With <kbd>Enter</kbd>, the match is loaded just as it was: your soldier, your ammunition, the other soldiers, the vehicles, the flags, the tickets, the weather, the broken walls and your beacon. If you were alive, it starts paused and continues when you press any key.</p>
+<p>Loading a match does not delete the slot: you can return to that same point as many times as you like. A saved match can only be continued with the same version of the game and the same active mods it was saved with; if something has changed, the game tells you and leaves the slot as it was. The replay of a loaded match starts at the moment you load it. Matches are saved in the data, partidas folder.</p>
 <h3>End of the match</h3>
 <p>At the end it says whether you won, lost or drew, the reason and your summary: enemies killed, times you fell, captures and points (for example, "12 enemies killed, fell 3 times, 2 captures and 450 points"). From there you can view the scoreboard, play again (in quick matches) or go back to the main menu. The result is added to your profile.</p>
 <p>Leave the match, from the pause menu or from the spawn menu, asks for confirmation and takes you straight to the main menu.</p>

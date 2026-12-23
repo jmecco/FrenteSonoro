@@ -139,6 +139,7 @@ class MenuAparicion(Menu):
 
 # ------------------------------------------------------------------ pausa y ayuda
 def menu_pausa(app, juego) -> None:
+	from . import partidas_guardadas
 	from .pantallas import menu_opciones
 
 	def continuar():
@@ -148,6 +149,9 @@ def menu_pausa(app, juego) -> None:
 		confirmar(app, tr("¿Abandonar la partida? Se perderá lo que no hayas terminado."), lambda: (app.quitar(m), juego.salir_partida()))
 
 	ops = [Opcion(tr("Continuar"), continuar, tr("Vuelve a la partida. Escape hace lo mismo.")),
+		   Opcion(tr("Guardar partida"), lambda: partidas_guardadas.guardar(app, juego),
+				  tr("Guarda la partida tal como está para seguirla otro día desde «Cargar partida», en el menú principal. La primera vez pregunta en qué ranura; "
+					 "después guarda siempre en la misma."), visible=lambda: partidas_guardadas.se_puede_guardar(juego)),
 		   Opcion(tr("Marcador"), lambda: mostrar_marcador(app, juego.f), tr("Los tickets y la puntuación de cada soldado de los dos equipos, línea a línea.")),
 		   Opcion(tr("Objetivo actual"), lambda: m.decir(juego._texto_objetivo()), tr("Dice qué tienes que hacer ahora y hacia dónde está. En la partida, la K hace lo mismo.")),
 		   Opcion(tr("Ayuda de las teclas"), lambda: ayuda_teclas(app, "pie"), tr("Las teclas de la partida, para leerlas línea a línea.")),
@@ -368,9 +372,9 @@ class MenuBaliza(Menu):
 		mi = yo.get("equipo", "A")
 		ops = []
 
-		def poner(nombre, pos, dinamica=None):
+		def poner(nombre, pos, sigue=None):
 			def f():
-				j.baliza = ayudas.Baliza(j.nav, nombre, pos, j._loc(), dinamica)
+				j.baliza = ayudas.Baliza(j.nav, nombre, pos, j._loc(), ayudas.seguimiento(j, sigue), sigue)
 				if getattr(j, "tutorial", None) is not None:
 					j.tutorial.anotar("baliza_elegida")     # 1.4.11 (issue 17): la baliza automática no cumple el paso
 				self.app.quitar(self)
@@ -394,10 +398,8 @@ class MenuBaliza(Menu):
 		# 1.4.11 (foro, tyrion-lannister): los enemigos rendidos, para ir a hacerlos prisioneros.
 		for s in sorted((s for s in j.estado.get("soldados", []) if s.get("rendido") and s.get("vivo") and s["equipo"] != mi),
 						key=lambda s: math.dist(p[:2], s["pos"][:2]))[:3]:
-			sid = s["id"]
 			ops.append(Opcion(tr("Enemigo rendido, {r}").format(r=ayudas.relativa(p, j.rumbo_oyente(), s["pos"], False)),
-							  poner(tr("el enemigo rendido"), tuple(s["pos"]),
-									lambda sid=sid: next((tuple(o["pos"]) for o in j.estado.get("soldados", []) if o["id"] == sid), None))))
+							  poner(tr("el enemigo rendido"), tuple(s["pos"]), ("soldado", s["id"]))))
 		# 1.4.11 (issue 19): el equipo de los caídos cercanos (los tres más cercanos que manda el servidor, hasta 60 m).
 		for k in (j.kits_cercanos(60.0)[:3] if hasattr(j, "kits_cercanos") else []):
 			pos = tuple(k["pos"])
@@ -428,24 +430,14 @@ class MenuBaliza(Menu):
 				continue
 			clases_vistas.add(clase)
 			nombre = datos.vehiculos().get(v["tipo"], {}).get("nombre", v["tipo"])
-			vid = v["id"]
-
-			def din(vid=vid):
-				vv = next((x for x in j.estado.get("vehiculos", []) if x["id"] == vid), None)
-				return vv["pos"] if vv else None
-			ops.append(Opcion(f"{nombre} {tr('libre')}, {ayudas.relativa(p, j.rumbo_oyente(), v['pos'], False)}", poner(nombre, v["pos"], din)))
+			ops.append(Opcion(f"{nombre} {tr('libre')}, {ayudas.relativa(p, j.rumbo_oyente(), v['pos'], False)}", poner(nombre, v["pos"], ("vehiculo", v["id"]))))
 		for z in j.mapa.zonas:
 			if z.ambiente in ("pueblo", "playa", "puerto", "bosque", "ruinas", "selva", "nieve", "montana"):
 				pos = (z.x, z.y, j.mapa.altura(z.x, z.y))
 				ops.append(Opcion(f"{z.nombre}, {ayudas.relativa(p, j.rumbo_oyente(), pos, False)}", poner(z.nombre, pos)))
 		for s in j.estado.get("soldados", []):
 			if s["equipo"] == mi and s.get("vivo") and not s.get("bot") and s["id"] != j.jid:
-				sid = s["id"]
-
-				def din2(sid=sid):
-					ss = next((x for x in j.estado.get("soldados", []) if x["id"] == sid), None)
-					return ss["pos"] if ss else None
-				ops.append(Opcion(f"{s['nombre']}, {ayudas.relativa(p, j.rumbo_oyente(), s['pos'], False)}", poner(s["nombre"], s["pos"], din2)))
+				ops.append(Opcion(f"{s['nombre']}, {ayudas.relativa(p, j.rumbo_oyente(), s['pos'], False)}", poner(s["nombre"], s["pos"], ("soldado", s["id"]))))
 		if j.baliza is not None:
 			ops.append(Opcion(tr("Apagar la baliza"), lambda: (setattr(j, "baliza", None), self.app.quitar(self), self.decir(tr("Baliza apagada.")))))
 		return ops

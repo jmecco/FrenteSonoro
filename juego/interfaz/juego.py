@@ -360,8 +360,11 @@ class PantallaJuego(Pantalla):
 		if not getattr(self.f, "en_red", False):
 			self.f.velocidad = float(self.cfg.obtener("juego.velocidad_juego", 1.0))
 		self.app.musica.poner("combate_calma")
-		self.mando("mando_inicio")
 		self.audio.motor.ocluir = self.audio._ocluir if self.cfg.obtener("audio.oclusion", True) else None
+		if self.info.pop("cargada", False):
+			self._al_cargar()
+			return
+		self.mando("mando_inicio")
 		modo = self.info.get("nombre_modo", "")
 		if self.tutorial is not None:
 			# Corta: hasta que se dice entera no llega la primera orden.
@@ -381,6 +384,15 @@ class PantallaJuego(Pantalla):
 		yo = self.yo
 		if yo:
 			self.rumbo_local = yo.get("rumbo", 0.0)
+
+	def _al_cargar(self) -> None:
+		"""Una partida guardada que se vuelve a abrir: se dice cuál es y espera parada a que pulses una tecla, para que no te
+		disparen mientras habla el lector."""
+		texto = tr("Partida cargada: {m}. {modo}.").format(m=self.mapa.nombre, modo=self.info.get("nombre_modo", ""))
+		if self.yo.get("vivo"):
+			self._pausa_evento = True
+			texto += " " + tr("Está en pausa: pulsa cualquier tecla para seguir.")
+		self.decir(texto)
 
 	def al_volver(self) -> None:
 		self.pausada = False

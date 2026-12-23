@@ -202,12 +202,23 @@ class Navegacion:
 		clave = (loc, celda)
 		if not hasattr(self, "_campos"):
 			self._campos = {}
+			self._costes_campo = {}
 		if clave in self._campos:
 			return self._campos[clave]
+		dist = self.calcular_campo(celda, costes)
+		if celda is not None and len(self._campos) > 160:
+			viejo = next(iter(self._campos))
+			self._campos.pop(viejo)
+			self._costes_campo.pop(viejo, None)
+		self._campos[clave] = dist
+		self._costes_campo[clave] = costes           # con qué costes se calculó: lo necesita el guardado de la partida
+		return dist
+
+	def calcular_campo(self, celda, costes: list) -> list:
+		"""El campo de flujo hacia una celda con esos costes (todo infinito si no hay celda a la que llegar)."""
 		n = self.n
 		dist = [INF] * (n * n)
 		if celda is None:
-			self._campos[clave] = dist
 			return dist
 		inicio = celda[1] * n + celda[0]
 		dist[inicio] = 0.0
@@ -234,10 +245,14 @@ class Navegacion:
 				if nd < dist[j]:
 					dist[j] = nd
 					push(cola, (nd, j))
-		if len(self._campos) > 160:
-			self._campos.pop(next(iter(self._campos)))
-		self._campos[clave] = dist
 		return dist
+
+	def olvidar_costes(self, campos: bool = True) -> None:
+		"""El paso ha cambiado: los costes de las celdas (y, si se pide, los campos de flujo) se rehacen al necesitarlos."""
+		self._costes.clear()
+		if campos and hasattr(self, "_campos"):
+			self._campos.clear()
+			self._costes_campo.clear()
 
 	def tiene_campo(self, destino, loc: str = "pie") -> bool:
 		costes = self._coste_celda(loc)

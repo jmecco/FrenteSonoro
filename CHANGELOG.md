@@ -4,6 +4,7 @@ Todos los cambios importantes de Frente Sonoro se anotan aquí. El formato sigue
 
 ## 1.4.12 (en preparación)
 
+- Guardar la partida: en la pausa de las partidas rápidas y las batallas históricas, «Guardar partida» la guarda en una de diez ranuras (pregunta cuál solo la primera vez), y «Cargar partida», en el menú principal, la sigue en el mismo punto. La foto completa de la simulación la hace juego/simulacion/guardado.py, sin pickle; las ranuras y los menús, juego/interfaz/partidas_guardadas.py. Con las mismas entradas, la partida cargada sigue igual que la original. Para otras modalidades basta con darles un origen en «ORIGENES».
 - Las novedades de la 1.4.11 ya no prometen actualizaciones más pequeñas en esa misma versión: los parches empiezan a servir desde la 1.4.11 en adelante.
 
 ## 1.4.11, 2026-12-17

@@ -170,15 +170,28 @@ def proximidad(mapa, pos, rumbo: float) -> str | None:
 	return None
 
 
+def seguimiento(juego, sigue: tuple | None):
+	"""La función «dinamica» de una baliza que sigue a un vehículo o a un soldado: dónde está ahora, o None si ya no se sabe."""
+	if not sigue:
+		return None
+	lista, ident = {"vehiculo": "vehiculos", "soldado": "soldados"}[sigue[0]], sigue[1]
+
+	def donde():
+		x = next((x for x in juego.estado.get(lista, []) if x["id"] == ident), None)
+		return x["pos"] if x else None
+	return donde
+
+
 class Baliza:
 	"""La baliza de ruta: suena desde el siguiente punto transitable del camino, no desde el destino en línea recta."""
 
-	def __init__(self, nav, nombre: str, destino, loc: str = "pie", dinamica=None):
+	def __init__(self, nav, nombre: str, destino, loc: str = "pie", dinamica=None, sigue: tuple | None = None):
 		self.nav = nav
 		self.nombre = nombre
 		self.destino = list(destino) + ([0.0] if len(destino) < 3 else [])
 		self.loc = loc
 		self.dinamica = dinamica           # función que devuelve la posición actual de un destino que se mueve
+		self.sigue = sigue                 # a quién sigue, como dato («vehiculo» o «soldado», id): ver seguimiento()
 		self.ruta: list = []
 		self.t_ruta = -99.0
 		self.t_ping = 0.0

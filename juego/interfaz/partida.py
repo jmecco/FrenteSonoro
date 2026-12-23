@@ -40,11 +40,19 @@ def poner_naciones(ficha_mapa: dict, naciones: dict) -> dict:
 	return f
 
 
+def _musica_de_epoca(app, ficha_mapa: dict) -> None:
+	eras = {datos.nacion(e.get("nacion", "")).get("era", "") for e in ficha_mapa.get("equipos", {}).values()}
+	if getattr(app, "musica", None) is not None:
+		app.musica.era = next((e for e in eras if e and e != "segunda_guerra"), "segunda_guerra" if "segunda_guerra" in eras else "")
+
+
 def iniciar_local(
 app, ficha_mapa: dict, modo_id: str = "conquista", bots: int | None = None, dificultad: str | None = None, tickets: int | None = None,
 				  equipo: str = "A", clase: str = "asalto", mision: dict | None = None, tutorial=None, tiempo_limite: float = 0.0,
 				  escala: float = 1.0, hora: str = "dia", clima: str = "despejado", reaparicion: float = 6.0, permitidos: str = "todos",
-				  peloton: int = 3, campana: dict | None = None, naciones: dict | None = None) -> PantallaJuego | None:
+				  peloton: int = 3, campana: dict | None = None, naciones: dict | None = None, origen: str = "") -> PantallaJuego | None:
+	"""Empieza una partida sin conexión. ``origen`` dice de qué menú viene («rapida», «historica»): las de los orígenes que
+	conoce partidas_guardadas.py se pueden guardar."""
 	cfg = app.cfg
 	bots = cfg.obtener("juego.bots_por_equipo", 12) if bots is None else bots
 	dificultad = dificultad or cfg.obtener("juego.dificultad", "normal")
@@ -58,9 +66,7 @@ app, ficha_mapa: dict, modo_id: str = "conquista", bots: int | None = None, difi
 			ficha_mapa = dict(ficha_mapa, tamano=min(4000, int(float(ficha_mapa.get("tamano", 1000)) * escala)),
 							  id=f"{ficha_mapa.get('id', 'mapa')}_x{escala}")
 		mapa = catalogo.construir(ficha_mapa)
-		eras = {datos.nacion(e.get("nacion", "")).get("era", "") for e in ficha_mapa.get("equipos", {}).values()}
-		if getattr(app, "musica", None) is not None:
-			app.musica.era = next((e for e in eras if e and e != "segunda_guerra"), "segunda_guerra" if "segunda_guerra" in eras else "")
+		_musica_de_epoca(app, ficha_mapa)
 
 		modo = modos.crear("mision" if mision else modo_id, mision)
 		opciones = {"tickets": tickets, "dificultad": dificultad, "fuego_amigo": cfg.obtener("juego.fuego_amigo", False),
@@ -100,12 +106,27 @@ app, ficha_mapa: dict, modo_id: str = "conquista", bots: int | None = None, difi
 		return None
 	nombre_modo = modo.nombre if not mision else tr("Misión")
 
-	def revancha():
-		iniciar_local(app, ficha_mapa, modo_id, bots, dificultad, tickets, equipo, clase, mision, None, tiempo_limite, 1.0, hora, clima, reaparicion,
-					  permitidos, peloton, campana)
-	info = {"nombre_modo": nombre_modo, "briefing": mision.get("briefing", "") if mision else "", "revancha": revancha if tutorial is None else None,
+	# Con qué se empezó, para «Jugar otra vez»: datos simples, que también se guardan con la partida.
+	parametros = {"ficha_mapa": ficha_mapa, "modo_id": modo_id, "bots": bots, "dificultad": dificultad, "tickets": tickets, "equipo": equipo, "clase": clase,
+				  "mision": mision, "tiempo_limite": tiempo_limite, "hora": hora, "clima": clima, "reaparicion": reaparicion, "permitidos": permitidos,
+				  "peloton": peloton, "campana": campana, "origen": origen}
+	info = {"nombre_modo": nombre_modo, "briefing": mision.get("briefing", "") if mision else "",
+			"revancha": (lambda: iniciar_local(app, **parametros)) if tutorial is None else None, "parametros": parametros, "origen": origen,
 			"tutorial": tutorial, "mision_id": mision.get("id") if mision else None, "campana": campana}
 	j = PantallaJuego(app, fuente, info)
+	app.poner(j)
+	return j
+
+
+def reanudar_local(app, sim, ficha_mapa: dict, extra: dict, info: dict, preparar) -> PantallaJuego:
+	"""Vuelve a una partida guardada (partidas_guardadas.py). ``preparar(pantalla)`` le devuelve lo que recordaba antes de
+	que se abra."""
+	_musica_de_epoca(app, ficha_mapa)
+	fuente = FuenteLocal(sim, extra["jugador"], ficha_mapa)
+	fuente._acc, fuente._entrada = extra["resto"], extra["entrada"]
+	info["revancha"] = lambda: iniciar_local(app, **info["parametros"])
+	j = PantallaJuego(app, fuente, info)
+	preparar(j)
 	app.poner(j)
 	return j
 

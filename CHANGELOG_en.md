@@ -4,6 +4,7 @@ All important changes to Sound Front are recorded here. The format follows the i
 
 ## 1.4.12 (in preparation)
 
+- Saving the match: in the pause menu of quick matches and historical battles, "Save match" saves it in one of ten slots (it asks which one only the first time), and "Load match", in the main menu, continues it from the same point. The full snapshot of the simulation is made by juego/simulacion/guardado.py, without pickle; the slots and menus, by juego/interfaz/partidas_guardadas.py. With the same input, the loaded match goes on exactly like the original. Other modes only need an origin in "ORIGENES".
 - The 1.4.11 release notes no longer promise smaller updates in that same version: patches start to work from 1.4.11 on.
 
 ## 1.4.11, 2026-12-17

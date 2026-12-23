@@ -77,6 +77,8 @@ class MenuPrincipal(Menu):
 		]
 		ops = [
 			grupo(tr("Jugar"), jugar, tr("Partida rápida, misiones, entrenamiento y tutoriales, y multijugador.")),
+			Opcion(tr("Cargar partida"), self._cargar_partida,
+				   tr("Las diez ranuras de partidas guardadas: elige una para seguir esa batalla en el punto en que la dejaste.")),
 			grupo(tr("Crear"), crear, tr("Los generadores de misiones y de mapas, y el editor de contenidos.")),
 			grupo(tr("Aprender y ayuda"), aprender, tr("Los sonidos del juego, el arsenal, el laboratorio de sonido 3D, el campo de tiro y los retos de oído, el glosario, el manual y las teclas.")),
 			Opcion(tr("Opciones"), lambda: menu_opciones(app), tr("Todo lo que se puede ajustar: perfil, asistente de configuración, sonido, voz, ayudas, avisos, teclas y mando.")),
@@ -96,6 +98,10 @@ class MenuPrincipal(Menu):
 		if getattr(self.app, "recursos_auto", False) and self.app.pila and self.app.pila[-1] is self:
 			self.app.recursos_auto = False
 			completar_recursos(self.app, automatico=True)
+
+	def _cargar_partida(self):
+		from .partidas_guardadas import MenuCargar
+		self.app.poner(MenuCargar(self.app))
 
 	def _campanas(self):
 		from .pantallas_campana import MenuCampanas
@@ -312,7 +318,7 @@ class MenuPartidaRapida(Menu):
 			return
 		partida.iniciar_local(self.app, f, self.modo, self.bots, self.dificultad, self.tickets, self.equipo, tiempo_limite=self.tiempo, escala=self.escala,
 							  hora=self.hora, clima=self.clima, reaparicion=self.reaparicion, permitidos=self.permitidos, peloton=self.peloton,
-							  naciones={k: v for k, v in self.nacion.items() if v})
+							  naciones={k: v for k, v in self.nacion.items() if v}, origen="historica" if self.historicas else "rapida")
 
 
 
